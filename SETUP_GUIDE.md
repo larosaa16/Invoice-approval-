@@ -76,6 +76,17 @@ Also stop the computer from sleeping (a sleeping PC = dead approval links):
 2. Under **Sleep**, set "When plugged in, put my device to sleep after" to
    **Never**. (The *screen* turning off is fine — only sleep breaks the app.)
 
+**If the app computer is a laptop**, two extra things:
+
+1. Closing the lid puts a laptop to sleep even with the setting above. Press
+   the **Windows key**, type **"lid"**, open **"Change what closing the lid
+   does"**, and set **When I close the lid → Do nothing** (in the "Plugged in"
+   column). Keep the laptop plugged in.
+2. A laptop that leaves the office takes the app with it — approval links stop
+   working the moment it's unplugged from the network or carried home. If this
+   laptop travels, seriously consider running the app on a desktop PC that
+   never leaves the building instead.
+
 ## Step 7 — Automatic backup to OneDrive (recommended)
 
 The app can copy every invoice and all approval records into a OneDrive folder
