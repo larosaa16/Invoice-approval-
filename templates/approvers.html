@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Approvers{% endblock %}
+{% block content %}
+<h1>Department heads</h1>
+<p class="muted">The people you can send invoices to. Add someone once and they'll
+appear in the dropdown when you upload an invoice.</p>
+
+<div class="card form-card">
+  <h2>Add a person</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-row form-row-3">
+      <div>
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="Maria Chen">
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="maria@company.com">
+      </div>
+      <div>
+        <label for="department">Department</label>
+        <input type="text" id="department" name="department" placeholder="Operations">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+</div>
+
+{% if active %}
+<div class="table-wrap card">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Department</th><th></th></tr></thead>
+    <tbody>
+      {% for a in active %}
+      <tr>
+        <td>{{ a['name'] }}</td>
+        <td>{{ a['email'] }}</td>
+        <td>{{ a['department'] }}</td>
+        <td class="row-actions">
+          <a class="btn btn-small" href="{{ url_for('approver_edit', approver_id=a['id']) }}">Edit</a>
+          <form method="post" action="{{ url_for('approver_deactivate', approver_id=a['id']) }}"
+                onsubmit="return confirm('Remove {{ a['name'] }} from the list? Past invoices keep their history.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-small btn-danger-outline">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty-state">
+  <h2>No approvers yet</h2>
+  <p>Add your first department head above.</p>
+</div>
+{% endif %}
+
+{% if inactive %}
+<details class="inactive-list">
+  <summary>Removed people ({{ inactive | length }})</summary>
+  <div class="table-wrap card">
+    <table>
+      <tbody>
+        {% for a in inactive %}
+        <tr>
+          <td>{{ a['name'] }} <span class="muted small">— {{ a['department'] }}</span></td>
+          <td class="row-actions">
+            <form method="post" action="{{ url_for('approver_reactivate', approver_id=a['id']) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-small">Add back</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{% endif %}
+{% endblock %}

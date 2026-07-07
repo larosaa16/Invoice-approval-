@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ inv['title'] }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}" class="muted">&larr; Back to dashboard</a></p>
+
+<div class="page-head">
+  <h1>{{ inv['title'] }}</h1>
+  <span class="badge badge-{{ inv['status'] }} badge-large">{{ inv['status'] | capitalize }}</span>
+</div>
+
+<div class="card meta-card">
+  <dl class="meta">
+    {% if inv['vendor'] %}<div><dt>Vendor</dt><dd>{{ inv['vendor'] }}</dd></div>{% endif %}
+    {% if inv['amount'] %}<div><dt>Amount</dt><dd>{{ inv['amount'] }}</dd></div>{% endif %}
+    <div><dt>Sent to</dt><dd>{{ inv['approver_name'] }} — {{ inv['approver_department'] }}<br>
+      <span class="muted small">{{ inv['approver_email'] }}</span></dd></div>
+    <div><dt>Sent</dt><dd>{{ inv['created_at'] | friendly_dt }}</dd></div>
+    {% if inv['decided_at'] %}
+      <div><dt>Decided</dt><dd>{{ inv['decided_at'] | friendly_dt }}</dd></div>
+    {% endif %}
+    {% if inv['notes'] %}<div><dt>Your note</dt><dd>{{ inv['notes'] }}</dd></div>{% endif %}
+    <div><dt>File</dt><dd><a href="{{ url_for('admin_file', invoice_id=inv['id']) }}">{{ inv['original_filename'] }}</a></dd></div>
+  </dl>
+</div>
+
+{% if inv['decision_reason'] %}
+<div class="card decision-card decision-{{ inv['status'] }}">
+  <h2>{{ inv['approver_name'] }}'s comment</h2>
+  <p>“{{ inv['decision_reason'] }}”</p>
+</div>
+{% endif %}
+
+{% if inv['status'] == 'pending' %}
+<div class="card">
+  <h2>Waiting on {{ inv['approver_name'] }}</h2>
+  <p>Need to nudge them? Send the request again, or copy the link into Teams:</p>
+  <p>
+    <a class="btn btn-primary" href="{{ mailto }}">✉️ Open email draft</a>
+  </p>
+  <div class="copy-row">
+    <input type="text" id="approval-link" value="{{ link }}" readonly>
+    <button type="button" class="btn" id="copy-btn">Copy</button>
+  </div>
+</div>
+{% endif %}
+
+<h2 class="preview-heading">Invoice preview</h2>
+{% include "_preview.html" %}
+
+<div class="danger-zone">
+  <form method="post" action="{{ url_for('invoice_delete', invoice_id=inv['id']) }}"
+        onsubmit="return confirm('Delete this invoice and its file? This cannot be undone.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-danger-outline">Delete this invoice</button>
+  </form>
+</div>
+
+<script>
+var copyBtn = document.getElementById('copy-btn');
+if (copyBtn) {
+  copyBtn.addEventListener('click', function () {
+    var input = document.getElementById('approval-link');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(input.value);
+    } else {
+      document.execCommand('copy');
+    }
+    this.textContent = 'Copied!';
+    var btn = this;
+    setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+  });
+}
+</script>
+{% endblock %}

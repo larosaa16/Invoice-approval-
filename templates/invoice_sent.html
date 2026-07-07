@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Send the approval request{% endblock %}
+{% block content %}
+<div class="card center-card">
+  <div class="big-icon">📬</div>
+  <h1>Invoice saved — now send the request</h1>
+  <p>Click the button below. A ready-made email to
+    <strong>{{ inv['approver_name'] }}</strong> ({{ inv['approver_email'] }})
+    will open in Outlook — just press <strong>Send</strong>.</p>
+
+  <a class="btn btn-primary btn-big" href="{{ mailto }}">✉️ Open email draft</a>
+
+  <details class="email-preview">
+    <summary>See what the email says</summary>
+    <div class="email-preview-body">
+      <p><strong>To:</strong> {{ inv['approver_email'] }}</p>
+      <p><strong>Subject:</strong> {{ subject }}</p>
+      <pre>{{ body.replace('\r\n', '\n') }}</pre>
+    </div>
+  </details>
+
+  <hr>
+  <p class="muted">Prefer Teams or chat? Copy the approval link instead:</p>
+  <div class="copy-row">
+    <input type="text" id="approval-link" value="{{ link }}" readonly>
+    <button type="button" class="btn" id="copy-btn">Copy</button>
+  </div>
+
+  <p style="margin-top: 1.5rem;">
+    <a class="btn" href="{{ url_for('dashboard') }}">Done — back to dashboard</a>
+  </p>
+</div>
+
+<script>
+document.getElementById('copy-btn').addEventListener('click', function () {
+  var input = document.getElementById('approval-link');
+  input.select();
+  input.setSelectionRange(0, 99999);
+  var ok = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value);
+    ok = true;
+  } else {
+    ok = document.execCommand('copy');
+  }
+  if (ok) {
+    this.textContent = 'Copied!';
+    var btn = this;
+    setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+  }
+});
+</script>
+{% endblock %}

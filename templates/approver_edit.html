@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ approver['name'] }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('approvers') }}" class="muted">&larr; Back to approvers</a></p>
+<h1>Edit {{ approver['name'] }}</h1>
+<form method="post" class="card form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" value="{{ approver['name'] }}">
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" value="{{ approver['email'] }}">
+  <label for="department">Department</label>
+  <input type="text" id="department" name="department" value="{{ approver['department'] }}">
+  <p class="hint">Changes only affect future invoices — past ones keep the details they were sent with.</p>
+  <button type="submit" class="btn btn-primary">Save</button>
+</form>
+{% endblock %}

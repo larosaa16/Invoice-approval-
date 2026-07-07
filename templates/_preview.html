@@ -1,0 +1,34 @@
+{# Shared invoice preview. Expects `preview` (from build_preview) and `inv`. #}
+{% if preview['kind'] == 'pdf' %}
+  <p class="preview-toolbar">
+    <a class="btn btn-small" href="{{ preview['file_url'] }}" target="_blank" rel="noopener">
+      Open full screen / download
+    </a>
+    <span class="muted small">If the preview below is hard to read (especially on a phone), use this button.</span>
+  </p>
+  <iframe class="pdf-frame card" src="{{ preview['file_url'] }}" title="Invoice PDF preview"></iframe>
+{% elif preview['kind'] == 'html' %}
+  <p class="preview-toolbar">
+    <a class="btn btn-small" href="{{ preview['file_url'] }}">Download the original file</a>
+  </p>
+  <div class="card doc-preview">{{ preview['html'] | safe }}</div>
+{% elif preview['kind'] == 'table' %}
+  <p class="preview-toolbar">
+    <a class="btn btn-small" href="{{ preview['file_url'] }}">Download the original file</a>
+    {% if preview['truncated'] %}<span class="muted small">Large spreadsheet — showing the first part only. Download for the full file.</span>{% endif %}
+  </p>
+  <div class="card table-wrap sheet-preview">
+    <table>
+      {% for row in preview['rows'] %}
+        <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </table>
+  </div>
+{% else %}
+  <div class="card download-card">
+    <div class="big-icon">📄</div>
+    <p><strong>{{ inv['original_filename'] }}</strong></p>
+    <p class="muted">This file type can't be shown in the browser.</p>
+    <a class="btn btn-primary" href="{{ preview['file_url'] }}">⬇ Download and open</a>
+  </div>
+{% endif %}

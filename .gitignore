@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Runtime data (database, secret key, uploaded invoices) stays out of git
+instance/*
+!instance/.gitkeep
+uploads/*
+!uploads/.gitkeep

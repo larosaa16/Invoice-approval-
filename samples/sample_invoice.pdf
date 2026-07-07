@@ -1,0 +1,85 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+5 0 obj
+<< /Length 956 >>
+stream
+BT
+72 730 Td
+/F1 20 Tf
+(INVOICE) Tj
+0 -20 Td
+/F1 12 Tf
+() Tj
+0 -20 Td
+/F1 12 Tf
+(Acme Steel Supply Co.) Tj
+0 -20 Td
+/F1 12 Tf
+(123 Industrial Way, Tacoma, WA 98401) Tj
+0 -20 Td
+/F1 12 Tf
+() Tj
+0 -20 Td
+/F1 12 Tf
+(Invoice #: 4471            Date: 2026-07-01) Tj
+0 -20 Td
+/F1 12 Tf
+(Bill to: Urban Accessories, Accounts Payable) Tj
+0 -20 Td
+/F1 12 Tf
+() Tj
+0 -20 Td
+/F1 12 Tf
+(Qty   Description                     Amount) Tj
+0 -20 Td
+/F1 12 Tf
+(---------------------------------------------) Tj
+0 -20 Td
+/F1 12 Tf
+( 12   Cast iron tree grate, 36in      $4,140.00) Tj
+0 -20 Td
+/F1 12 Tf
+(  4   Trench grate, 24in x 48in       $2,360.00) Tj
+0 -20 Td
+/F1 12 Tf
+(      Freight                           $385.00) Tj
+0 -20 Td
+/F1 12 Tf
+(---------------------------------------------) Tj
+0 -20 Td
+/F1 12 Tf
+(      TOTAL DUE                       $6,885.00) Tj
+0 -20 Td
+/F1 12 Tf
+() Tj
+0 -20 Td
+/F1 12 Tf
+(Terms: Net 30. Thank you for your business!) Tj
+0 -20 Td
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000309 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1316
+%%EOF

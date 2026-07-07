@@ -1,0 +1,73 @@
+{% extends "approve_base.html" %}
+{% block title %}{{ inv['title'] }}{% endblock %}
+{% block content %}
+
+{% if inv['status'] != 'pending' %}
+  <div class="card center-card">
+    <div class="big-icon">{% if inv['status'] == 'approved' %}✅{% else %}⛔{% endif %}</div>
+    <h1>
+      {% if inv['status'] == 'approved' %}You approved this invoice{% else %}You denied this invoice{% endif %}
+    </h1>
+    <p class="muted">Decision recorded {{ inv['decided_at'] | friendly_dt }}.</p>
+    {% if inv['decision_reason'] %}
+      <p class="recorded-reason">“{{ inv['decision_reason'] }}”</p>
+    {% endif %}
+    <p>Nothing else to do — accounts payable can see your decision.
+      You can close this window.</p>
+  </div>
+{% else %}
+  <h1 class="approve-title">Please review this invoice</h1>
+  <p class="muted approve-sub">Hi {{ (inv['approver_name'].split() or ['there'])[0] }} —
+    accounts payable needs your decision on the invoice below.</p>
+
+  <div class="card meta-card">
+    <dl class="meta">
+      <div><dt>Invoice</dt><dd>{{ inv['title'] }}</dd></div>
+      {% if inv['vendor'] %}<div><dt>Vendor</dt><dd>{{ inv['vendor'] }}</dd></div>{% endif %}
+      {% if inv['amount'] %}<div><dt>Amount</dt><dd class="amount">{{ inv['amount'] }}</dd></div>{% endif %}
+      <div><dt>Sent</dt><dd>{{ inv['created_at'] | friendly_dt }}</dd></div>
+      {% if inv['notes'] %}<div><dt>Note for you</dt><dd>{{ inv['notes'] }}</dd></div>{% endif %}
+    </dl>
+  </div>
+
+  {% include "_preview.html" %}
+
+  <form method="post" class="card decision-form" id="decision-form">
+    <h2>Your decision</h2>
+    <label for="reason">Comments
+      <span class="muted">(required if you deny — tell us why)</span>
+    </label>
+    <textarea id="reason" name="reason" rows="3"
+      placeholder="e.g. Looks good — matches PO #2231   /   Wrong amount, we agreed on $900">{{ entered_reason }}</textarea>
+    <p class="hint" id="reason-hint" hidden>⚠️ Please add a comment explaining why you're denying it.</p>
+    <div class="decision-buttons">
+      <button type="submit" name="action" value="approve" class="btn btn-approve">✓ Approve</button>
+      <button type="submit" name="action" value="deny" class="btn btn-deny">✗ Deny</button>
+    </div>
+  </form>
+
+  <script>
+  (function () {
+    var form = document.getElementById('decision-form');
+    var reason = document.getElementById('reason');
+    var hint = document.getElementById('reason-hint');
+    var clicked = null;
+    form.querySelectorAll('button[name="action"]').forEach(function (btn) {
+      btn.addEventListener('click', function () { clicked = btn.value; });
+    });
+    form.addEventListener('submit', function (e) {
+      if (clicked === 'deny' && reason.value.trim() === '') {
+        e.preventDefault();
+        hint.hidden = false;
+        reason.focus();
+        return;
+      }
+      var verb = clicked === 'approve' ? 'Approve' : 'Deny';
+      if (!confirm(verb + ' this invoice? This records your decision.')) {
+        e.preventDefault();
+      }
+    });
+  })();
+  </script>
+{% endif %}
+{% endblock %}

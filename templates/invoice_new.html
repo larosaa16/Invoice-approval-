@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}New invoice{% endblock %}
+{% block content %}
+<h1>Send an invoice for approval</h1>
+
+{% if not approvers %}
+<div class="flash flash-error">
+  You haven't added any approvers yet.
+  <a href="{{ url_for('approvers') }}">Add a department head first</a> — it takes 10 seconds.
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="card form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <label for="invoice_file">Invoice file <span class="req">required</span></label>
+  <input type="file" id="invoice_file" name="invoice_file"
+         accept=".pdf,.docx,.xlsx,.doc,.xls">
+  <p class="hint">PDF, Word, or Excel — up to 15 MB.</p>
+
+  <label for="title">Title <span class="req">required</span></label>
+  <input type="text" id="title" name="title" value="{{ form.get('title', '') }}"
+         placeholder="e.g. Acme Steel – Invoice #4471">
+  <p class="hint">This is what the approver sees in the email subject.</p>
+
+  <div class="form-row">
+    <div>
+      <label for="vendor">Vendor</label>
+      <input type="text" id="vendor" name="vendor" value="{{ form.get('vendor', '') }}" placeholder="optional">
+    </div>
+    <div>
+      <label for="amount">Amount</label>
+      <input type="text" id="amount" name="amount" value="{{ form.get('amount', '') }}" placeholder="e.g. $1,234.56 (optional)">
+    </div>
+  </div>
+
+  <label for="notes">Note to the approver</label>
+  <textarea id="notes" name="notes" rows="2" placeholder="optional — shown on the approval page">{{ form.get('notes', '') }}</textarea>
+
+  <label for="approver_id">Who needs to approve it? <span class="req">required</span></label>
+  <select id="approver_id" name="approver_id">
+    <option value="">— choose a person —</option>
+    {% for a in approvers %}
+      <option value="{{ a['id'] }}" {% if form.get('approver_id') == a['id'] | string %}selected{% endif %}>
+        {{ a['name'] }} — {{ a['department'] }}
+      </option>
+    {% endfor %}
+  </select>
+
+  <button type="submit" class="btn btn-primary btn-block">Save &amp; prepare the email</button>
+</form>
+{% endblock %}

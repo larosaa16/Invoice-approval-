@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · {{ company_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="approve-body">
+  <main class="container narrow">
+    <div class="card center-card">
+      <div class="big-icon">🤔</div>
+      <h1>{{ title }}</h1>
+      <p>{{ message }}</p>
+    </div>
+  </main>
+</body>
+</html>

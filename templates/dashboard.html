@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <a class="btn btn-primary" href="{{ url_for('invoice_new') }}">+ New invoice</a>
+</div>
+
+<div class="chips">
+  {% for key, label in [('all', 'All'), ('pending', 'Waiting'), ('approved', 'Approved'), ('denied', 'Denied')] %}
+    <a class="chip {% if status == key %}chip-active{% endif %}"
+       href="{{ url_for('dashboard', status=(key if key != 'all' else None)) }}">
+      {{ label }} <span class="chip-count">{{ counts.get(key, 0) }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+{% if invoices %}
+<div class="table-wrap card">
+  <table>
+    <thead>
+      <tr>
+        <th>Invoice</th>
+        <th>Sent to</th>
+        <th>Status</th>
+        <th>Sent</th>
+        <th>Decided</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr>
+        <td>
+          <a class="row-title" href="{{ url_for('invoice_detail', invoice_id=inv['id']) }}">{{ inv['title'] }}</a>
+          <div class="muted small">
+            {% if inv['vendor'] %}{{ inv['vendor'] }}{% endif %}
+            {% if inv['amount'] %}{% if inv['vendor'] %} · {% endif %}{{ inv['amount'] }}{% endif %}
+          </div>
+        </td>
+        <td>
+          {{ inv['approver_name'] }}
+          <div class="muted small">{{ inv['approver_department'] }}</div>
+        </td>
+        <td><span class="badge badge-{{ inv['status'] }}">{{ inv['status'] | capitalize }}</span></td>
+        <td class="muted small">{{ inv['created_at'] | friendly_dt }}</td>
+        <td class="muted small">
+          {% if inv['decided_at'] %}
+            {{ inv['decided_at'] | friendly_dt }}
+            {% if inv['decision_reason'] %}
+              <div class="reason-snippet" title="{{ inv['decision_reason'] }}">“{{ inv['decision_reason'] | truncate(60) }}”</div>
+            {% endif %}
+          {% else %}—{% endif %}
+        </td>
+        <td class="row-actions">
+          <a class="btn btn-small" href="{{ url_for('invoice_detail', invoice_id=inv['id']) }}">Open</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty-state">
+  <h2>No invoices {% if status != 'all' %}here {% endif %}yet</h2>
+  <p>Upload an invoice and pick who should approve it — the app prepares the email for you.</p>
+  <a class="btn btn-primary" href="{{ url_for('invoice_new') }}">Send your first invoice</a>
+</div>
+{% endif %}
+{% endblock %}
