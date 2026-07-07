@@ -68,4 +68,9 @@ lock after one decision, your dashboard is password-protected, and all files
 stay on your company's own computer — nothing is stored on the internet.
 
 **What should I back up?**
-The `instance` and `uploads` folders — see Step 7 of `SETUP_GUIDE.md`.
+Nothing, once automatic backup is set up (Step 7 of `SETUP_GUIDE.md`): the app
+copies every invoice and all approval records into your OneDrive folder each
+time anything changes. Note that deleting an invoice in the app leaves its
+copy in the backup folder — tidy that folder by hand if you want it gone.
+If the app computer ever dies, the SETUP_GUIDE explains how to restore from
+the backup.

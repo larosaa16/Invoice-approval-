@@ -31,6 +31,13 @@ A password-protected dashboard tracks every invoice's status.
 - **Uploads** are extension-allowlisted (`pdf, docx, xlsx, doc, xls`), capped
   at 15 MB, and stored under generated UUID names (the original filename is
   display-only), served via `send_from_directory`.
+- **Automatic backup**: if `BACKUP_DIR` is set in `config.py` (typically a
+  OneDrive-synced folder), every data change triggers a mirror of the database
+  (via SQLite's online backup API — safe while the app runs, unlike copying
+  the live file) and the uploads folder into that directory. Failures are
+  logged, never user-facing, and the backup is never pruned — deleted invoices
+  remain there by design. The live DB intentionally stays *outside* OneDrive:
+  sync engines and open SQLite files don't mix.
 - **Admin auth**: single password from `config.py` (constant-time compare),
   session cookie (`HttpOnly`, `SameSite=Lax`), and a per-session CSRF token on
   admin forms. Approver POSTs don't need CSRF tokens — the secret URL is the

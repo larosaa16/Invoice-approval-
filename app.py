@@ -8,6 +8,7 @@ Real use:     start_app.bat            (waitress, reachable on the network)
 import hmac
 import os
 import secrets
+import shutil
 import sqlite3
 import time
 import uuid
@@ -41,6 +42,7 @@ XLSX_MAX_COLS = 30
 COMPANY_NAME = getattr(config, "COMPANY_NAME", "") or "Our Company"
 ADMIN_PASSWORD = getattr(config, "ADMIN_PASSWORD", "") or ""
 BASE_URL = (getattr(config, "BASE_URL", "") or "").rstrip("/")
+BACKUP_DIR = (getattr(config, "BACKUP_DIR", "") or "").strip()
 
 
 def _load_secret_key() -> str:
@@ -118,6 +120,41 @@ def close_db(_exc):
 
 def now_iso() -> str:
     return datetime.now().isoformat(timespec="seconds")
+
+
+def backup_data():
+    """Mirror the database and invoice files into BACKUP_DIR (e.g. a OneDrive
+    folder). Called after every data change. Never deletes from the backup,
+    and never lets a backup failure break the app itself."""
+    if not BACKUP_DIR:
+        return
+    try:
+        dest = Path(BACKUP_DIR)
+        dest.mkdir(parents=True, exist_ok=True)
+
+        # Snapshot the database with SQLite's backup API — safe while the
+        # app is running, unlike copying the live file.
+        src_conn = sqlite3.connect(DB_PATH, timeout=10)
+        try:
+            dst_conn = sqlite3.connect(dest / "invoices.db")
+            try:
+                with dst_conn:
+                    src_conn.backup(dst_conn)
+            finally:
+                dst_conn.close()
+        finally:
+            src_conn.close()
+
+        uploads_dest = dest / "uploads"
+        uploads_dest.mkdir(exist_ok=True)
+        for f in UPLOADS_DIR.iterdir():
+            if f.name == ".gitkeep" or not f.is_file():
+                continue
+            target = uploads_dest / f.name
+            if not target.exists() or target.stat().st_mtime < f.stat().st_mtime:
+                shutil.copy2(f, target)
+    except Exception:
+        app.logger.exception("Automatic backup to %r failed", BACKUP_DIR)
 
 
 # ---------------------------------------------------------------------------
@@ -368,6 +405,7 @@ def invoice_new():
              now_iso()),
         )
         db.commit()
+        backup_data()
         return redirect(url_for("invoice_sent", invoice_id=cur.lastrowid))
     return render_template("invoice_new.html", approvers=approvers, form=form)
 
@@ -408,6 +446,7 @@ def invoice_delete(invoice_id):
     db = get_db()
     db.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
     db.commit()
+    backup_data()
     try:
         (UPLOADS_DIR / inv["stored_filename"]).unlink(missing_ok=True)
     except OSError:
@@ -456,6 +495,7 @@ def approvers():
                 (name, email, department, now_iso()),
             )
             db.commit()
+            backup_data()
             flash(f"Added {name}.", "success")
             return redirect(url_for("approvers"))
     active = db.execute(
@@ -496,6 +536,7 @@ def approver_edit(approver_id):
                 (name, email, department, approver_id),
             )
             db.commit()
+            backup_data()
             flash("Saved.", "success")
             return redirect(url_for("approvers"))
     return render_template("approver_edit.html", approver=approver)
@@ -509,6 +550,7 @@ def approver_deactivate(approver_id):
     db = get_db()
     db.execute("UPDATE approvers SET is_active = 0 WHERE id = ?", (approver_id,))
     db.commit()
+    backup_data()
     flash(f"Removed {approver['name']} from the list. Past invoices are unaffected.", "success")
     return redirect(url_for("approvers"))
 
@@ -521,6 +563,7 @@ def approver_reactivate(approver_id):
     db = get_db()
     db.execute("UPDATE approvers SET is_active = 1 WHERE id = ?", (approver_id,))
     db.commit()
+    backup_data()
     flash(f"{approver['name']} is back on the list.", "success")
     return redirect(url_for("approvers"))
 
@@ -559,6 +602,8 @@ def approve(token):
                 (new_status, entered_reason, now_iso(), token),
             )
             db.commit()
+            if cur.rowcount:
+                backup_data()
             if cur.rowcount == 0:
                 flash("A decision was already recorded for this invoice.", "error")
             return redirect(url_for("approve", token=token))

@@ -20,3 +20,10 @@ COMPANY_NAME = "Urban Accessories"
 # If you leave it blank, links are built from whatever address
 # you happen to be browsing on, which may not work for others.
 BASE_URL = ""
+
+# Automatic backup: the app copies every invoice and all approval
+# records into this folder whenever anything changes.
+# Point it at a folder inside your OneDrive. Keep the  r"  and quotes.
+# Example:
+# BACKUP_DIR = r"C:\Users\anthony\OneDrive - Urban Accessories\Anthony\Anthony\AI\Invoice Approvals Backup"
+BACKUP_DIR = r""

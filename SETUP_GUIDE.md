@@ -76,17 +76,35 @@ Also stop the computer from sleeping (a sleeping PC = dead approval links):
 2. Under **Sleep**, set "When plugged in, put my device to sleep after" to
    **Never**. (The *screen* turning off is fine — only sleep breaks the app.)
 
-## Step 7 — Backups (5 minutes a week)
+## Step 7 — Automatic backup to OneDrive (recommended)
 
-Everything the app stores lives in just two folders inside the app folder:
+The app can copy every invoice and all approval records into a OneDrive folder
+**automatically, every time something changes**. If the computer ever dies,
+everything is safe in OneDrive. Set it up once:
 
-- **`instance`** — the record of every invoice and decision
-- **`uploads`** — the invoice files themselves
+1. On the app computer, make sure OneDrive is signed in (the cloud icon near
+   the clock). In File Explorer, open the OneDrive folder where you want the
+   backups (for example `OneDrive - Urban Accessories\Anthony\Anthony\AI`) and
+   create a new folder inside it called **Invoice Approvals Backup**.
+2. Hold **Shift** and right-click that new folder, then choose **Copy as path**.
+3. Open `config.py` in Notepad and find the `BACKUP_DIR` line. Paste the path
+   between the quotes, keeping the small `r` and the quotes. It should look like:
+   `BACKUP_DIR = r"C:\Users\anthony\OneDrive - Urban Accessories\Anthony\Anthony\AI\Invoice Approvals Backup"`
+   (If pasting added extra quotes so you see `r""C:\...""`, delete the doubles
+   so there's exactly one quote on each side.)
+4. Save the file, close the app's black window, and double-click
+   `start_app.bat` again.
+5. **Check it works:** send yourself a test invoice, then look in the OneDrive
+   folder — you should see `invoices.db` and an `uploads` folder appear with
+   OneDrive's little cloud/check icons.
 
-Once a week, copy those two folders to your shared company drive (right-click →
-Copy, then Paste into a folder like `Shared Drive\InvoiceApprovals-Backup`).
-If the computer ever dies, paste them back into a fresh copy of the app and
-you've lost nothing.
+Two things to know:
+
+- Use the path **as it appears on the app computer** — OneDrive paths look
+  different on different computers.
+- Deleting an invoice in the app does **not** delete its copy in the backup
+  folder. That's on purpose (it protects you from mistakes); you can tidy the
+  backup folder by hand whenever you like.
 
 ---
 
@@ -97,4 +115,5 @@ you've lost nothing.
 | "Python is not installed" when starting | Redo Step 1 and make sure you ticked **Add python.exe to PATH**, then restart the computer. |
 | Coworkers can't open approval links | Is the black window still open on the app computer? Is the PC awake? Did you run Step 3? Are they on the office network? |
 | You forgot the password | Open `config.py` in Notepad, read (or change) `ADMIN_PASSWORD`, then close and re-run `start_app.bat`. |
-| The app computer was replaced | Install on the new PC (Steps 1–6), copy your backed-up `instance` and `uploads` folders into the new app folder, and update `BASE_URL` to the new PC's name. Old emailed links keep the old PC name, so re-send anything still pending. |
+| The backup folder stays empty | Check that the `BACKUP_DIR` path in `config.py` exactly matches the folder's "Copy as path" value on the app computer, that OneDrive is signed in and running there, and that you restarted the app after editing. Then send a test invoice. |
+| The app computer was replaced | Install on the new PC (Steps 1–6). Then restore from your OneDrive backup: copy `invoices.db` into the app's `instance` folder and the backup's `uploads` contents into the app's `uploads` folder. Update `BASE_URL` to the new PC's name — old emailed links keep the old PC name, so re-send anything still pending. |
